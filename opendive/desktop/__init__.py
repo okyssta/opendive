@@ -100,7 +100,7 @@ class FakeDesktop:
         # window chrome
         d.rounded_rectangle([60, 60, 620, 480], radius=10, fill=(38, 41, 52), outline=(80, 86, 105), width=2)
         d.rectangle([60, 60, 620, 100], fill=(52, 56, 72))
-        d.text((76, 70), "Notepad — OpenDive demo", fill=(230, 233, 240), font=f)
+        d.text((76, 70), "Notepad - OpenDive demo", fill=(230, 233, 240), font=f)
         d.text((640, 70), f"clicks: {self.clicks}", fill=(160, 200, 255), font=f)
         # text field
         focused = self.focused == "text-field"

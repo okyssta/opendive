@@ -60,7 +60,11 @@ def annotate(frame: Image.Image, say: str | None = None, action: Action | None =
 
 class TkOverlay:
     """Floating status window (Tkinter, stdlib). Optional; only used
-    when explicitly started. On headless boxes this is a no-op."""
+    when explicitly started. On headless boxes this is a no-op.
+
+    For the full windowed app use `opendive app` (opendive.app.TkApp);
+    this class remains for embedding a status chip in other tools.
+    """
 
     def __init__(self):
         self._root = None

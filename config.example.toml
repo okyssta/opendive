@@ -5,7 +5,7 @@
 # `opendive providers` for the full list).
 
 provider = "demo"          # demo|openai|anthropic|ollama|openrouter|opencode-zen|opencode-go|nous|deepseek|xai|zai|kimi-coding|minimax|alibaba|fireworks|together|groq|mistral|nvidia|huggingface|lmstudio|vllm|…
-model    = ""              # e.g. "gpt-4o", "claude-sonnet-4-5", "qwen2.5-vl:7b"
+model    = ""              # e.g. "gpt-4o", "claude-sonnet-4-5", "qwen2.5vl:3b"
 desktop  = "fake"          # fake | pyautogui
 fps      = 4.0             # screen stream rate
 max_steps = 60
@@ -15,3 +15,7 @@ require_confirm_always = false
 # Frame preparation (speed lever for small local VLMs):
 # frame_max_side = 1280    # downscale frames to at most this px (0 = original)
 # frame_format = "JPEG"    # JPEG (fast) | PNG (lossless)
+# Voice input (opendive voice … / 🎤 Talk in the app):
+# [extra]
+# voice_engine = "auto"    # auto|faster-whisper|whisper-cpp|vosk|ollama|openai-compatible
+# voice_model = "small"    # whisper size | ggml path | ollama tag | whisper-1

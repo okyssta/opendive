@@ -31,12 +31,48 @@ overlay that narrates what the agent is doing.
 ```bash
 pip install opendive            # or: pip install -e .   (from a checkout)
 
-# No network, no display needed — try the built-in demo:
+# Small windowed app — goal box, provider/model pickers, live preview,
+# activity feed, approvals, mic buttons (Tkinter, stdlib; no extra deps):
+opendive app                    # or: opendive-gui
+
+# No network, no display needed — try the built-in demo brain:
 opendive run "type hello world and save it"
+
+# Talk instead of typing:
+opendive voice status           # mic + speech engines on this machine
+opendive voice talk --run       # push-to-talk goal, executed immediately
 
 # Check what's available on this machine:
 opendive doctor
 ```
+
+### Desktop app (`opendive app`)
+
+One small window: **Goal** (type or 🎤 Talk), **Provider / Model /
+Desktop** pickers, **Run / Stop** (Esc interrupts), **Screenshot**,
+**Install fast local model**, **Listen** (continuous dictation — say
+"hey dive …" to dictate a goal, "stop" to interrupt a run), a live
+**Screen** preview of what the agent sees, and an **Activity** feed.
+Destructive actions pop an approval dialog; with no answer the gate
+fails closed. On a headless server it exits with guidance instead of a
+traceback (`xvfb-run -a opendive app` to render one remotely).
+
+### Voice input
+
+```bash
+pip install 'opendive[voice]'     # faster-whisper (local) + capture
+opendive voice status             # what's available here
+opendive voice talk --run         # say a goal -> transcribed -> executed
+opendive voice listen             # continuous: "hey dive open mail"
+```
+
+Local-first engines, in order: faster-whisper → whisper.cpp → vosk →
+Ollama audio models → any OpenAI-compatible `/audio/transcriptions`
+endpoint (`--engine`, `--model`, `--lang`, `--base-url`;
+`OPENDIVE_VOICE_ENGINE` / `OPENDIVE_VOICE_MODEL` / `OPENDIVE_VOICE_LANG`).
+Audio is processed in memory, never stored, and only leaves the machine
+if you explicitly pick a cloud engine. Spoken goals land in the goal
+box for one-click confirmation — voice never bypasses the safety gate.
 
 ### With a real model — 40+ providers built in
 
@@ -133,12 +169,13 @@ Ready-made configs live in [`integrations/`](integrations/README.md):
   With no approver attached the gate **fails closed**.
 - **Blocked forever**: download-and-execute pipes (`curl … | sh`),
   password-shaped typing (the agent must never invent credentials).
-- **Interrupt anything**: Esc / moving your mouse / the API's
-  `interrupt()` aborts the current batch immediately.
+- **Interrupt anything**: Esc / moving your mouse / saying "stop" while
+  listening / the API's `interrupt()` aborts the current batch immediately.
 - `--confirm-all` confirms every batch; `--trust` skips prompts for
   merely-sensitive actions (destructive ones still need approval).
 - Frames and audio are never stored or uploaded by OpenDive itself —
-  screenshots go only to the provider *you* configured.
+  screenshots go only to the provider *you* configured, and voice audio
+  only to a speech engine you explicitly selected.
 
 ## Library use
 
@@ -146,7 +183,7 @@ Ready-made configs live in [`integrations/`](integrations/README.md):
 from opendive import Agent, Config, load_desktop, load_provider
 
 desktop = load_desktop("pyautogui")                     # or "fake" for tests
-provider = load_provider("ollama", model="qwen2.5-vl:7b")
+provider = load_provider("ollama", model="qwen2.5vl:3b")
 agent = Agent(desktop, provider, Config(max_steps=40))
 result = agent.run("open the mail app and write a draft to Sam")
 print(result.status, result.message)
@@ -189,8 +226,9 @@ only the newest frame, so token/latency cost stays predictable).
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v    # 50 tests, no network/display
+python -m unittest discover -s tests -v    # 64 tests, no network/display/mic
 python examples/demo_fake.py               # end-to-end on the fake desktop
+opendive app                               # windowed app (needs a display)
 ```
 
 ## License

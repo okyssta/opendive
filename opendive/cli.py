@@ -1,6 +1,7 @@
 """OpenDive command line.
 
 Examples:
+    opendive app                                            # small windowed app (Tk)
     opendive run "type hello world and save it"            # demo brain + fake desktop
     opendive run --provider openai --model gpt-4o "open Settings and turn on dark mode"
     opendive run --provider ollama --model qwen2.5vl:3b --desktop pyautogui "…"
@@ -16,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import time
 
 from . import __version__
 from .agent import Agent
@@ -24,6 +26,7 @@ from .desktop import load_desktop
 from .local_models import RECOMMENDED_MODELS, LocalRuntimeManager
 from .providers import list_providers, load_provider
 from .safety import SafetyGate, make_cli_confirm
+from .voice import Transcriber, VoiceSession, voice_status
 
 
 def _print_event(event, **kw):
@@ -137,6 +140,14 @@ def _cmd_doctor(args) -> int:
     except Exception:
         checks.append(("pyautogui (real desktop)", "not installed — using fake desktop (pip install 'opendive[real-desktop]')"))
     checks.append(("DISPLAY", os.environ.get("DISPLAY") or "(none — headless)"))
+    # voice input (local-first; actionable when absent)
+    try:
+        from .voice import voice_status as _vs
+        vs = _vs()
+        checks.append(("voice capture", "yes — " + str(vs.get(" recorder")) if vs["capture_available"] else "NO — install ffmpeg or pip install 'opendive[voice]'"))
+        checks.append(("voice STT", f"{vs['preferred_engine']} (engines: {', '.join(vs['engines'])})"))
+    except Exception as e:
+        checks.append(("voice", f"check failed: {e}"))
     # local runtimes (one section, honest status)
     try:
         mgr = LocalRuntimeManager()
@@ -167,6 +178,78 @@ def _cmd_doctor(args) -> int:
     return 0
 
 
+def _cmd_voice(args) -> int:
+    sub = getattr(args, "voice_cmd", "")
+    cfg = Config.load()
+    extra = cfg.extra if isinstance(cfg.extra, dict) else {}
+    engine = getattr(args, "engine", "") or extra.get("voice_engine", "auto")
+    model = getattr(args, "model", "") or extra.get("voice_model", "small")
+    tr = Transcriber(engine=engine, model=model,
+                     language=getattr(args, "lang", "") or os.environ.get("OPENDIVE_VOICE_LANG", "en"),
+                     base_url=getattr(args, "base_url", "") or cfg.base_url)
+    if sub == "status":
+        st = voice_status()
+        st["requested_engine"] = engine
+        st["requested_model"] = model
+        print("OpenDive voice input\n")
+        print(f"  capture      : {'yes — ' + str(st.get(' recorder')) if st['capture_available'] else 'NO (install ffmpeg or: pip install \"opendive[voice]\")'}")
+        print(f"  engines      : {', '.join(st['engines'])}")
+        print(f"  preferred    : {st['preferred_engine']} (local-first; cloud only with openai-compatible)")
+        print(f"  {st['note']}")
+        return 0 if st["capture_available"] else 1
+    if sub == "talk":
+        session = VoiceSession(transcriber=tr)
+        print("🎤 Listening… speak your goal (Ctrl+C to cancel)")
+        try:
+            text = session.push_to_talk()
+        except KeyboardInterrupt:
+            print("\n(cancelled)")
+            return 130
+        if text:
+            print(f"🎤 You said: {text}")
+            run = getattr(args, "run", False)
+            if run:
+                run_args = argparse.Namespace(
+                    goal=[text], provider=getattr(args, "provider", "") or cfg.provider,
+                    model=getattr(args, "run_model", "") or cfg.model,
+                    base_url=cfg.base_url, desktop=getattr(args, "desktop", "") or cfg.desktop,
+                    api_key="", max_steps=60, fps=cfg.fps, mouse_speed=cfg.mouse_speed,
+                    confirm_all=False, trust=False, pause=0.0,
+                    frame_max_side=cfg.frame_max_side, frame_format=cfg.frame_format)
+                return _cmd_run(run_args)
+            print("  (goal box only — add --run to execute it)")
+            return 0
+        print("(no speech heard — check mic / install a local engine: pip install 'opendive[voice]')")
+        return 1
+    if sub == "listen":
+        heard = []
+
+        def on_transcript(t):
+            heard.append(t)
+            print(f"🎤 {t}")
+            print('  (say "hey dive …" for a goal, "stop" to interrupt, Ctrl+C to exit)')
+
+        session = VoiceSession(transcriber=tr, on_transcript=on_transcript,
+                               on_stop_requested=lambda: print("🛑 stop heard (nothing running in CLI listen mode)"),
+                               on_error=lambda m: print(f"  voice error: {m}"))
+        print('👂 Listening… say "hey dive open mail" — Ctrl+C to exit')
+        session.start_continuous()
+        try:
+            while True:
+                time.sleep(0.5)
+        except KeyboardInterrupt:
+            session.stop_continuous()
+            print(f"\n(stopped; heard {len(heard)} utterance(s))")
+            return 0
+    print("Usage: opendive voice {status|talk [--run]|listen} [--engine E --model M --lang L]")
+    return 2
+
+
+def _cmd_app(args) -> int:
+    from .app import run_app
+    return run_app()
+
+
 def _cmd_mcp(args) -> int:
     from .mcp_server import serve_stdio
     serve_stdio()
@@ -177,6 +260,28 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="opendive", description="OpenDive — open-source computer-use agent")
     p.add_argument("--version", action="version", version=f"OpenDive {__version__}")
     sub = p.add_subparsers(dest="cmd")
+
+    a = sub.add_parser("app", help="open the small windowed OpenDive app (Tk)")
+    a.set_defaults(fn=_cmd_app)
+
+    vo = sub.add_parser("voice", help="voice input: status, push-to-talk, or continuous listening")
+    vo_sub = vo.add_subparsers(dest="voice_cmd")
+    vst = vo_sub.add_parser("status", help="microphone + speech engine availability")
+    vst.set_defaults(fn=_cmd_voice)
+    vta = vo_sub.add_parser("talk", help="push-to-talk: speak one goal (--run to execute it)")
+    vta.add_argument("--run", action="store_true", help="execute the transcribed goal immediately")
+    vta.add_argument("--provider", default="")
+    vta.add_argument("--run-model", default="")
+    vta.add_argument("--desktop", default="")
+    vta.set_defaults(fn=_cmd_voice)
+    vli = vo_sub.add_parser("listen", help="continuous dictation (wake word: hey dive)")
+    vli.set_defaults(fn=_cmd_voice)
+    for sp in (vst, vta, vli):
+        sp.add_argument("--engine", default="", help="auto|faster-whisper|whisper-cpp|vosk|ollama|openai-compatible")
+        sp.add_argument("--model", default="", help="STT model (whisper size, ggml path, ollama tag, or whisper-1)")
+        sp.add_argument("--lang", default="", help="language code (default en)")
+        sp.add_argument("--base-url", default="", help="STT endpoint override")
+    vo.set_defaults(fn=_cmd_voice)
 
     r = sub.add_parser("run", help="run a goal on a desktop")
     r.add_argument("goal", nargs="+", help="what to do, in plain words")

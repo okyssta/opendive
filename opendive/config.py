@@ -83,6 +83,10 @@ class Config:
                 pass
         if os.environ.get("OPENDIVE_FRAME_FORMAT"):
             cfg.frame_format = os.environ["OPENDIVE_FRAME_FORMAT"]
+        if os.environ.get("OPENDIVE_VOICE_ENGINE"):
+            cfg.extra["voice_engine"] = os.environ["OPENDIVE_VOICE_ENGINE"]
+        if os.environ.get("OPENDIVE_VOICE_MODEL"):
+            cfg.extra["voice_model"] = os.environ["OPENDIVE_VOICE_MODEL"]
         for key, value in overrides.items():
             if value is not None:
                 setattr(cfg, key, value)
