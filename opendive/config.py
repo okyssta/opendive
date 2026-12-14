@@ -13,7 +13,10 @@ variables (OPENAI_API_KEY, ANTHROPIC_API_KEY, OPENDIVE_API_KEY, ...).
 from __future__ import annotations
 
 import os
-import tomllib
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # Python 3.10: declared in pyproject
+    import tomli as tomllib  # type: ignore[no-redef]
 from dataclasses import dataclass, field
 from pathlib import Path
 
