@@ -88,6 +88,16 @@ class Config:
         if os.environ.get("OPENDIVE_VOICE_MODEL"):
             cfg.extra["voice_model"] = os.environ["OPENDIVE_VOICE_MODEL"]
         for key, value in overrides.items():
-            if value is not None:
-                setattr(cfg, key, value)
+            if value is None:
+                continue
+            # Empty strings mean "not specified" for the CLI's string flags
+            # (e.g. --desktop "" default). Never let "" clobber a default:
+            # model/base_url legitimately allow "", provider/desktop don't.
+            if value == "" and key in ("provider", "desktop"):
+                continue
+            setattr(cfg, key, value)
+        if not cfg.provider:
+            cfg.provider = "demo"
+        if not cfg.desktop:
+            cfg.desktop = "fake"
         return cfg

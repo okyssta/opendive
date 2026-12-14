@@ -1,4 +1,5 @@
 """Local-model + harness tests — discovery is stubbed, no network/display."""
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -6,6 +7,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from opendive.config import Config
 from opendive.frames import prepare_frame
 from opendive.harness import OpenDiveHarness
 from opendive.local_models import RECOMMENDED_MODELS, LocalRuntimeManager
@@ -105,6 +107,22 @@ class TestHarness(unittest.TestCase):
         for name in ("opendive_screenshot", "opendive_act", "opendive_run", "opendive_doctor"):
             self.assertIn(name, registered)
         self.assertIn("width", registered["opendive_screenshot"]({},))
+
+
+class TestConfigEmptyOverride(unittest.TestCase):
+    def test_empty_desktop_and_provider_do_not_clobber_defaults(self):
+        # Regression: CLI passes --desktop "" / --provider "" as "unspecified";
+        # Config.load must keep the built-in defaults (fake/demo), or
+        # `opendive run "goal"` crashes with unknown desktop backend ''.
+        with mock.patch.dict(os.environ, {}, clear=False):
+            for key in ("OPENDIVE_PROVIDER", "OPENDIVE_DESKTOP", "OPENDIVE_MODEL", "OPENDIVE_BASE_URL"):
+                os.environ.pop(key, None)
+            cfg = Config.load(path="/nonexistent/opendive.toml", provider="", desktop="",
+                              model="", base_url="")
+        self.assertEqual(cfg.desktop, "fake")
+        self.assertEqual(cfg.provider, "demo")
+        self.assertEqual(cfg.model, "")
+        self.assertEqual(cfg.base_url, "")
 
 
 if __name__ == "__main__":
