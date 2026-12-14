@@ -12,3 +12,6 @@ max_steps = 60
 max_seconds = 600.0
 mouse_speed = 1.0          # <1 slower/easier to follow, >1 faster
 require_confirm_always = false
+# Frame preparation (speed lever for small local VLMs):
+# frame_max_side = 1280    # downscale frames to at most this px (0 = original)
+# frame_format = "JPEG"    # JPEG (fast) | PNG (lossless)
