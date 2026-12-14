@@ -65,9 +65,28 @@ opendive providers        # full catalog + which keys are set
 export OPENROUTER_API_KEY=sk-or-...
 opendive run --provider openrouter --model openai/gpt-4o "open Settings and turn on dark mode"
 
-opendive run --provider ollama --model qwen2.5-vl:7b "…"          # local, no key
+opendive run --provider ollama --model qwen2.5vl:3b "…"          # local, no key
 opendive run --provider lmstudio --model <loaded-model> "…"       # LM Studio server
 ```
+
+### Local models, one click
+
+Small vision models are the fast path — OpenDive downscales frames to
+1280px JPEG by default so a 3B VLM answers in well under a second.
+
+```bash
+opendive local status            # discover Ollama / LM Studio / llama.cpp / vLLM + models
+opendive local install fast      # ollama pull qwen2.5vl:3b  (~3.2 GB, best speed/grounding)
+opendive local install balanced  # qwen2.5vl:7b
+opendive local install tiny      # moondream:1.8b (~1.7 GB, edge-fastest)
+opendive local serve ~/models/qwen2.5-vl.gguf   # llama.cpp/vLLM server on :8080
+opendive run --provider ollama --model qwen2.5vl:3b --desktop pyautogui "open mail and draft a reply"
+```
+
+Aliases: `fast` (qwen2.5vl:3b), `balanced` (qwen2.5vl:7b), `gemma`
+(gemma3:4b), `llava` (llava:7b), `tiny` (moondream:1.8b) — or any Ollama
+tag. Frame size/format: `--frame-max-side 1024 --frame-format PNG`
+(or `OPENDIVE_FRAME_MAX_SIDE` / `OPENDIVE_FRAME_FORMAT`).
 
 OAuth/cloud-SDK routes (Copilot device flow, Qwen portal, AWS Bedrock
 SigV4, Google Vertex ADC) can't be stdlib-only clients; OpenDive
@@ -86,10 +105,10 @@ On Linux you need an X11/Wayland session with `DISPLAY` set. On macOS
 grant Accessibility permission to your terminal/Python. `pyautogui`'s
 failsafe (slam the mouse to a corner) always works as an emergency stop.
 
-## MCP server
+## MCP server & agent harnesses
 
-Any MCP-compatible agent (Claude Code, Cursor, Hermes, …) can drive
-OpenDive. No MCP SDK required — it's JSON-RPC over stdio, stdlib only.
+Any MCP-compatible agent (Claude Code, Cursor, Hermes, OpenClaw, …) can
+drive OpenDive. No MCP SDK required — JSON-RPC over stdio, stdlib only.
 
 ```bash
 opendive serve-mcp
@@ -97,6 +116,15 @@ opendive serve-mcp
 
 Tools: `opendive_screenshot`, `opendive_act`, `opendive_run`,
 `opendive_doctor`.
+
+Ready-made configs live in [`integrations/`](integrations/README.md):
+
+- **Hermes** — native plugin (`integrations/hermes/`, copy into
+  `$HERMES_HOME/plugins/opendive/`) or MCP block (`mcp_servers.yaml`)
+- **OpenClaw** — `integrations/openclaw/mcp.json` under `mcp.servers`
+- **Claude Code / Cursor / generic MCP** — `integrations/generic-clients/mcp.json` as `.mcp.json`
+- **Any Python harness** — `from opendive.harness import OpenDiveHarness`;
+  `pip install 'opendive[harness]'` adds LangChain tool wrappers
 
 ## Safety
 
@@ -129,6 +157,15 @@ Write your own provider in ~20 lines: implement
 `parse_model_output(...)` on your model's reply. Write your own desktop
 backend by implementing `size() / screenshot() / stream(fps) / execute(action)`.
 
+```python
+from opendive.harness import OpenDiveHarness
+
+h = OpenDiveHarness(desktop="pyautogui", provider="ollama", model="qwen2.5vl:3b")
+print(h.screenshot()["width"])
+print(h.act("click", x=500, y=300))
+print(h.run_goal("open the mail app and write a draft to Sam"))
+```
+
 ## Configuration
 
 `opendive.toml` in the working directory,
@@ -152,7 +189,7 @@ only the newest frame, so token/latency cost stays predictable).
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v    # 25 tests, no network/display
+python -m unittest discover -s tests -v    # 50 tests, no network/display
 python examples/demo_fake.py               # end-to-end on the fake desktop
 ```
 

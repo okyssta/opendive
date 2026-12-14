@@ -1,0 +1,15 @@
+{
+  "mcp": {
+    "servers": {
+      "opendive": {
+        "command": "opendive",
+        "args": ["serve-mcp"],
+        "env": {
+          "OPENDIVE_PROVIDER": "ollama",
+          "OPENDIVE_MODEL": "qwen2.5vl:3b",
+          "OPENDIVE_DESKTOP": "pyautogui"
+        }
+      }
+    }
+  }
+}

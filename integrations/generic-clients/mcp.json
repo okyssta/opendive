@@ -1,0 +1,14 @@
+{
+  "$comment": "Claude Code / Cursor / generic MCP clients — drop as .mcp.json in your project root (or merge into ~/.claude.json mcpServers).",
+  "mcpServers": {
+    "opendive": {
+      "command": "opendive",
+      "args": ["serve-mcp"],
+      "env": {
+        "OPENDIVE_PROVIDER": "ollama",
+        "OPENDIVE_MODEL": "qwen2.5vl:3b",
+        "OPENDIVE_DESKTOP": "pyautogui"
+      }
+    }
+  }
+}

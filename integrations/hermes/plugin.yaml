@@ -1,0 +1,10 @@
+name: opendive
+version: 0.2.0
+description: "OpenDive computer-use agent — screenshot, act, and run goals on the desktop via MCP (opendive_screenshot / opendive_act / opendive_run). Local-first: Ollama + small vision models, or any of 50+ providers."
+author: OpenDive contributors
+kind: tool
+provides_tools:
+  - opendive_screenshot
+  - opendive_act
+  - opendive_run
+  - opendive_doctor

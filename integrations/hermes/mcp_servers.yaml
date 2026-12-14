@@ -1,0 +1,27 @@
+# Hermes — MCP registration (alternative to the native plugin in this folder)
+#
+# Add to your Hermes config.yaml:
+#
+#   mcp_servers:
+#     opendive:
+#       command: opendive
+#       args: ["serve-mcp"]
+#
+# Env overrides (provider/model/desktop for opendive_run defaults):
+#
+#   mcp_servers:
+#     opendive:
+#       command: opendive
+#       args: ["serve-mcp"]
+#       env:
+#         OPENDIVE_PROVIDER: ollama
+#         OPENDIVE_MODEL: qwen2.5vl:3b
+#         OPENDIVE_DESKTOP: pyautogui
+#
+# Or with hot reload / lazy start (Hermes >= recent):
+#
+#   mcp_servers:
+#     opendive:
+#       command: uvx
+#       args: ["--from", "opendive", "opendive", "serve-mcp"]
+#       lazy: true

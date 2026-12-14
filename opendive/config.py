@@ -40,6 +40,9 @@ class Config:
     require_confirm_always: bool = False
     # provider-specific endpoint overrides
     base_url: str = ""
+    # frame preparation for provider calls (speed lever for small local VLMs)
+    frame_max_side: int = 1280   # downscale frames to at most this many px
+    frame_format: str = "JPEG"   # JPEG (fast) | PNG (lossless)
     extra: dict = field(default_factory=dict)
 
     @classmethod
@@ -73,6 +76,13 @@ class Config:
                 cfg.max_steps = int(os.environ["OPENDIVE_MAX_STEPS"])
             except ValueError:
                 pass
+        if os.environ.get("OPENDIVE_FRAME_MAX_SIDE"):
+            try:
+                cfg.frame_max_side = int(os.environ["OPENDIVE_FRAME_MAX_SIDE"])
+            except ValueError:
+                pass
+        if os.environ.get("OPENDIVE_FRAME_FORMAT"):
+            cfg.frame_format = os.environ["OPENDIVE_FRAME_FORMAT"]
         for key, value in overrides.items():
             if value is not None:
                 setattr(cfg, key, value)

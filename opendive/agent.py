@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from .actions import Action, ModelResponse
 from .config import Config
 from .desktop import Desktop, frame_to_base64
+from .frames import prepare_frame
 from .providers import Provider
 from .safety import SafetyGate
 
@@ -115,7 +116,13 @@ class Agent:
                 if frame is None:
                     time.sleep(0.05)
                     continue
-                frame_b64 = frame_to_base64(frame)
+                # Downscale+JPEG by default: small local VLMs are several
+                # times faster on compact frames; hosted models accept it too.
+                frame_b64, _mime = prepare_frame(
+                    frame,
+                    max_side=getattr(cfg, "frame_max_side", 1280),
+                    fmt=getattr(cfg, "frame_format", "JPEG"),
+                )
                 self._emit("thinking", step=result.steps)
                 try:
                     resp: ModelResponse = self.provider.respond(result.history, frame_b64, goal)
