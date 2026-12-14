@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opendive"
+version = "0.1.0"
+description = "Open-source, provider-agnostic, real-time computer-use agent (OpenDive)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "OpenDive contributors" }]
+keywords = ["computer-use", "agent", "vision", "automation", "gui"]
+dependencies = [
+    "Pillow>=10",
+]
+
+[project.optional-dependencies]
+real-desktop = ["pyautogui>=0.9.54"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+opendive = "opendive.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["opendive"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

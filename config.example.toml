@@ -1,0 +1,14 @@
+# OpenDive — example configuration. Copy to ./opendive.toml or
+# ~/.config/opendive/config.toml. API keys NEVER go here — they come
+# from environment variables (OPENAI_API_KEY, ANTHROPIC_API_KEY,
+# OPENROUTER_API_KEY, DEEPSEEK_API_KEY, XAI_API_KEY, … — see
+# `opendive providers` for the full list).
+
+provider = "demo"          # demo|openai|anthropic|ollama|openrouter|opencode-zen|opencode-go|nous|deepseek|xai|zai|kimi-coding|minimax|alibaba|fireworks|together|groq|mistral|nvidia|huggingface|lmstudio|vllm|…
+model    = ""              # e.g. "gpt-4o", "claude-sonnet-4-5", "qwen2.5-vl:7b"
+desktop  = "fake"          # fake | pyautogui
+fps      = 4.0             # screen stream rate
+max_steps = 60
+max_seconds = 600.0
+mouse_speed = 1.0          # <1 slower/easier to follow, >1 faster
+require_confirm_always = false

@@ -1,0 +1,161 @@
+# OpenDive
+
+**Use your computer at the speed of thought — open source, any model.**
+
+OpenDive is a provider-agnostic computer-use agent inspired by OpenAI's
+[Skydive](https://openai.com/index/meet-skydive/): instead of the slow
+screenshot → act → screenshot loop, the model sees a **continuous stream
+of screen frames**, acts in **batches**, and can be interrupted by you at
+any moment. It works with any provider — OpenAI-compatible APIs,
+Anthropic, Ollama/local vision models, Hugging Face — or fully offline
+with the built-in demo brain.
+
+MIT licensed. Stdlib-only core (web access via `urllib`, images via
+Pillow). No telemetry, no accounts, no phone-home.
+
+## Why it's fast
+
+| Old computer-use loops | OpenDive |
+|---|---|
+| Screenshot → model → action → screenshot → model … | A background thread streams frames; the model always thinks on the **latest** frame |
+| One action per round-trip | **Batched** independent actions per reply |
+| Waits for the app to settle between every step | Frames keep flowing *while* actions execute |
+| User grabs the mouse → chaos | User input **wins instantly**: the current batch aborts |
+
+Plus: normalized 0..1000 coordinates (resolution-independent), a real-time
+safety gate that checks every batch before it runs, and an on-screen
+overlay that narrates what the agent is doing.
+
+## Quick start
+
+```bash
+pip install opendive            # or: pip install -e .   (from a checkout)
+
+# No network, no display needed — try the built-in demo:
+opendive run "type hello world and save it"
+
+# Check what's available on this machine:
+opendive doctor
+```
+
+### With a real model — 40+ providers built in
+
+```bash
+opendive providers        # full catalog + which keys are set
+```
+
+| Provider | `--provider` | Key env var |
+|---|---|---|
+| OpenRouter (200+ models) | `openrouter` | `OPENROUTER_API_KEY` |
+| OpenAI | `openai` | `OPENAI_API_KEY` |
+| Anthropic (native) | `anthropic` | `ANTHROPIC_API_KEY` |
+| OpenCode Zen / Go | `opencode-zen` / `opencode-go` | `OPENCODE_ZEN_API_KEY` / `OPENCODE_GO_API_KEY` |
+| Nous Portal | `nous` | `NOUS_API_KEY` |
+| Command Code | `commandcode` | `COMMANDCODE_API_KEY` |
+| Kilo Code | `kilocode` | `KILOCODE_API_KEY` |
+| xAI, DeepSeek, Z.AI (GLM), Kimi/Moonshot, MiniMax, Alibaba/DashScope, Xiaomi MiMo, StepFun, Tencent TokenHub, Upstage, Arcee, Meta AI | `xai`, `deepseek`, `zai`, `kimi-coding`, `minimax`, `alibaba`, `xiaomi`, `stepfun`, `tencent-tokenhub`, `upstage`, `arcee`, `meta-ai` | `<NAME>_API_KEY` |
+| Fireworks, Together, Groq, Cerebras, Mistral, Perplexity, DeepInfra, Novita, GMI, Nebius, NVIDIA NIM, Ollama Cloud | `fireworks`, `together`, `groq`, `cerebras`, `mistral`, `perplexity`, `deepinfra`, `novita`, `gmi`, `nebius-token-factory`, `nvidia`, `ollama-cloud` | `<NAME>_API_KEY` |
+| Vercel AI Gateway, Ramp Router, Actual | `ai-gateway`, `router`, `actual` | `AI_GATEWAY_API_KEY`, `RAMP_ROUTER_API_KEY`, `ACTUAL_API_KEY` |
+| Hugging Face | `huggingface` | `HF_TOKEN` (+ `--model`) |
+| Azure OpenAI | `azure-foundry` | `AZURE_FOUNDRY_API_KEY` (+ `--base-url` deployment URL) |
+| **Local** — Ollama (native), LM Studio, llama.cpp, vLLM | `ollama`, `lmstudio`, `llama-cpp`, `vllm` | none |
+| Any OpenAI-compatible endpoint | `openai-compatible` | `OPENDIVE_API_KEY` (+ `--base-url`) |
+
+```bash
+export OPENROUTER_API_KEY=sk-or-...
+opendive run --provider openrouter --model openai/gpt-4o "open Settings and turn on dark mode"
+
+opendive run --provider ollama --model qwen2.5-vl:7b "…"          # local, no key
+opendive run --provider lmstudio --model <loaded-model> "…"       # LM Studio server
+```
+
+OAuth/cloud-SDK routes (Copilot device flow, Qwen portal, AWS Bedrock
+SigV4, Google Vertex ADC) can't be stdlib-only clients; OpenDive
+catalogues them with setup notes — front them with a local proxy
+(`hermes proxy`) as `openai-codex-proxy` / `openai-compatible`, or use
+`--base-url`.
+
+### On your real desktop
+
+```bash
+pip install 'opendive[real-desktop]'     # pulls pyautogui
+opendive run --desktop pyautogui --provider ollama "open the browser and go to example.com"
+```
+
+On Linux you need an X11/Wayland session with `DISPLAY` set. On macOS
+grant Accessibility permission to your terminal/Python. `pyautogui`'s
+failsafe (slam the mouse to a corner) always works as an emergency stop.
+
+## MCP server
+
+Any MCP-compatible agent (Claude Code, Cursor, Hermes, …) can drive
+OpenDive. No MCP SDK required — it's JSON-RPC over stdio, stdlib only.
+
+```bash
+opendive serve-mcp
+```
+
+Tools: `opendive_screenshot`, `opendive_act`, `opendive_run`,
+`opendive_doctor`.
+
+## Safety
+
+- **Destructive actions** (e.g. `rm -rf`, deleting files) are held for
+  explicit confirmation — synchronously, so they can't be raced past.
+  With no approver attached the gate **fails closed**.
+- **Blocked forever**: download-and-execute pipes (`curl … | sh`),
+  password-shaped typing (the agent must never invent credentials).
+- **Interrupt anything**: Esc / moving your mouse / the API's
+  `interrupt()` aborts the current batch immediately.
+- `--confirm-all` confirms every batch; `--trust` skips prompts for
+  merely-sensitive actions (destructive ones still need approval).
+- Frames and audio are never stored or uploaded by OpenDive itself —
+  screenshots go only to the provider *you* configured.
+
+## Library use
+
+```python
+from opendive import Agent, Config, load_desktop, load_provider
+
+desktop = load_desktop("pyautogui")                     # or "fake" for tests
+provider = load_provider("ollama", model="qwen2.5-vl:7b")
+agent = Agent(desktop, provider, Config(max_steps=40))
+result = agent.run("open the mail app and write a draft to Sam")
+print(result.status, result.message)
+```
+
+Write your own provider in ~20 lines: implement
+`respond(history, frame_b64, goal) -> ModelResponse` returning
+`parse_model_output(...)` on your model's reply. Write your own desktop
+backend by implementing `size() / screenshot() / stream(fps) / execute(action)`.
+
+## Configuration
+
+`opendive.toml` in the working directory,
+`~/.config/opendive/config.toml`, or `$OPENDIVE_CONFIG`. Environment
+variables (`OPENDIVE_PROVIDER`, `OPENDIVE_MODEL`, `OPENDIVE_DESKTOP`,
+`OPENDIVE_BASE_URL`, `OPENDIVE_MAX_STEPS`) override the file; CLI flags
+override everything. API keys come from the environment only
+(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `HF_TOKEN`, `OPENDIVE_API_KEY`)
+— never from the config file.
+
+## Design notes
+
+OpenDive is built the way Skydive's post describes, minus the closed
+model: continuous frame stream with latest-frame-wins buffering,
+batched actions, narration overlay, user-input priority, and a safety
+gate fast enough to check every batch in real time. The one deliberate
+difference: OpenDive is provider-agnostic and runs anywhere — including
+fully local models on modest hardware (it sends downscaled history and
+only the newest frame, so token/latency cost stays predictable).
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v    # 25 tests, no network/display
+python examples/demo_fake.py               # end-to-end on the fake desktop
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
