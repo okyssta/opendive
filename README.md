@@ -15,18 +15,23 @@ Pillow). No telemetry, no accounts, no phone-home.
 
 ## Screenshots
 
-![OpenDive app window on a desktop — goal box, provider pickers, live screen preview, activity feed, taskbar entry](screenshots/app.png)
+![OpenDive app window — dark UI with command bar, live screen preview and activity feed](screenshots/app.png)
 
-*The main window on a real desktop (Xfce panel = dock/taskbar): **OpenDive 0.4.0**
-grouped in the taskbar with its icon; the live **Screen** preview shows the
-agent's own result — "hello from the app", `clicks: 2` — after a completed
-goal. Demo brain + fake desktop.*
+*The app window: one command bar, a live **Screen** preview of what the agent
+sees (here after a completed demo goal — "hello from OpenDive", `clicks: 2`),
+and a running **Activity** feed. Dark, quiet, system fonts. Rendered from the
+app's own served UI.*
 
-![OpenDive floating session bar with live narration and stop button](screenshots/dock.png)
+![Approval sheet in the OpenDive UI](screenshots/approval.png)
+
+*A risky action opens an approval sheet — the action is shown verbatim and
+nothing runs until you allow it (no answer = denied).*
+
+![OpenDive floating session bar over a dark desktop](screenshots/dock.png)
 
 *The floating session bar (`opendive dock`): status dot, live narration
-("Clicking the text field."), a text box, 🎤 push-to-talk and ⏹ stop — type
-or talk in the same session, always on top, draggable.*
+("Clicking the text field."), a text box, TALK, STOP and OPEN — type or talk
+in one session, always on top, draggable.*
 
 ## Quick start
 
@@ -36,9 +41,10 @@ pip install opendive            # or: pip install -e .   (from a checkout)
 # Install it like an app (launcher + icons + macOS .app bundle + PATH):
 opendive install
 
-# Small windowed app — goal box, provider/model pickers, live preview,
-# activity feed, approvals, mic buttons (Tkinter, stdlib; no extra deps):
-opendive app                    # or: opendive-gui
+# The app — modern dark UI in its own window (falls back to your browser):
+opendive app
+opendive app --tk               # classic Tk window instead
+opendive web                    # serve only; open the printed URL from anywhere
 
 # Floating Skydive-style session bar (talk/type, stop, live status):
 opendive dock                   # or: opendive overlay
@@ -83,7 +89,7 @@ removes the launcher entries.
 | Skydive | OpenDive |
 |---|---|
 | Icon in the dock, click or shortcut to start a session | `OpenDive` launcher entry + taskbar/dock icon (`opendive install`), `opendive dock` for a session bar that's always on top |
-| Speak **or** type, switch freely in one session | Session bar and app both have a text box **and** 🎤 Talk / 👂 Listen; speaking runs the goal (safety-gated) |
+| Speak **or** type, switch freely in one session | App and session bar both take a text box **and** a mic; speaking runs the goal (safety-gated) |
 | Live narration + overlay graphics/annotations on screen | Narration in the bar/app, an **action halo** ring drawn at the click point, and annotated preview frames (`opendive.overlay`) |
 | On-screen Stop button, Esc-Esc, same shortcut | ⏹ button in the bar, Esc in the app, **Esc-Esc**, `agent.interrupt()` |
 | Mouse-speed control | `--mouse-speed` (CLI/config) |
@@ -103,36 +109,27 @@ Plus: normalized 0..1000 coordinates (resolution-independent), a real-time
 safety gate that checks every batch before it runs, and an on-screen
 overlay that narrates what the agent is doing.
 
-## Quick start
+## The app window (`opendive app`)
 
-```bash
-pip install opendive            # or: pip install -e .   (from a checkout)
+The window is a self-contained dark UI served by OpenDive on `127.0.0.1`
+(no external assets, no CDN): a command bar that takes a typed or spoken
+goal, a live **Screen** preview of what the agent sees, an **Activity**
+feed, provider/model/desktop controls, one-click **Install fast local
+model**, and an approval sheet for risky actions.
 
-# Small windowed app — goal box, provider/model pickers, live preview,
-# activity feed, approvals, mic buttons (Tkinter, stdlib; no extra deps):
-opendive app                    # or: opendive-gui
+It opens chromeless (`chromium --app=…`) when Chrome/Chromium/Edge is
+installed — a real window with its own icon and taskbar entry — or in
+your default browser otherwise. `opendive web` serves the same UI on a
+port without opening anything (handy on a headless box: open the URL
+from your laptop, or tunnel it). `opendive app --tk` is the classic Tk
+window, kept as a fallback; it now uses the same dark palette.
 
-# No network, no display needed — try the built-in demo brain:
-opendive run "type hello world and save it"
+Inside the app:
 
-# Talk instead of typing:
-opendive voice status           # mic + speech engines on this machine
-opendive voice talk --run       # push-to-talk goal, executed immediately
-
-# Check what's available on this machine:
-opendive doctor
-```
-
-### Desktop app (`opendive app`)
-
-One small window: **Goal** (type or 🎤 Talk), **Provider / Model /
-Desktop** pickers, **Run / Stop** (Esc interrupts), **Screenshot**,
-**Install fast local model**, **Listen** (continuous dictation — say
-"hey dive …" to dictate a goal, "stop" to interrupt a run), a live
-**Screen** preview of what the agent sees, and an **Activity** feed.
-Destructive actions pop an approval dialog; with no answer the gate
-fails closed. On a headless server it exits with guidance instead of a
-traceback (`xvfb-run -a opendive app` to render one remotely).
+- **Enter** runs, **Esc** stops (the floating dock also stops on **Esc-Esc**)
+- the mic button records a goal and transcribes it (local engines first)
+- approvals show the exact action text before anything happens
+- the frame updates live and the feed shows every action as it fires
 
 ### Voice input
 

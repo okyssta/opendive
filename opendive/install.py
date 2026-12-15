@@ -103,12 +103,14 @@ def mac_app_bundle(target_dir: Path | None = None, launcher: str | None = None) 
         except Exception:
             pass
 
+    from . import __version__
+
     plist = {
         "CFBundleName": "OpenDive",
         "CFBundleDisplayName": "OpenDive",
         "CFBundleIdentifier": "lol.github.okyssta.opendive",
-        "CFBundleVersion": "0.4.0",
-        "CFBundleShortVersionString": "0.4.0",
+        "CFBundleVersion": __version__,
+        "CFBundleShortVersionString": __version__,
         "CFBundlePackageType": "APPL",
         "CFBundleExecutable": "OpenDive",
         "CFBundleIconFile": "icon.icns" if icns.exists() else "",

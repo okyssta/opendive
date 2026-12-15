@@ -24,19 +24,24 @@ import threading
 import time
 
 from .app import AppController, _tk_available
+from .theme import (
+    AMBER,
+    BAR_BG,
+    BAR_BG2,
+    BAR_LINE,
+    BAR_LINE2,
+    CYAN,
+    FG,
+    FG_DIM,
+    GREEN,
+    GREY,
+    MUTED,
+    RED,
+    font as ui_font,
+)
 
-BAR_BG = "#0d1018"
-BAR_BG2 = "#161b28"
-FG = "#eef2ff"
-FG_DIM = "#8a94ad"
-CYAN = "#56c8ff"
-GREEN = "#5adc8c"
-AMBER = "#ffb454"
-RED = "#ff5a5a"
-GREY = "#5b6478"
-
-BAR_W = 620
-BAR_H = 58
+BAR_W = 660
+BAR_H = 54
 
 
 def status_color(state) -> str:
@@ -156,38 +161,44 @@ class SessionBar:
         self._polling = True
 
         self.frame = tk.Frame(self.top, bg=BAR_BG, highlightthickness=1,
-                              highlightbackground="#262e44")
+                              highlightbackground=BAR_LINE)
         self.frame.pack(fill="both", expand=True)
+        self.inner = tk.Frame(self.frame, bg=BAR_BG)
+        self.inner.pack(fill="both", expand=True, padx=10, pady=8)
 
-        self.dot = tk.Canvas(self.frame, width=16, height=16, bg=BAR_BG, highlightthickness=0)
-        self.dot.pack(side="left", padx=(12, 6))
-        self._dot_id = self.dot.create_oval(3, 3, 13, 13, fill=GREY, outline="")
+        self.dot = tk.Canvas(self.inner, width=14, height=14, bg=BAR_BG, highlightthickness=0)
+        self.dot.pack(side="left", padx=(4, 6))
+        self._dot_id = self.dot.create_oval(3, 3, 11, 11, fill=GREY, outline="")
 
-        self.status = tk.Label(self.frame, text="OpenDive", bg=BAR_BG, fg=FG_DIM,
-                               font=("Helvetica", 10))
-        self.status.pack(side="left", padx=(0, 10))
+        self.status = tk.Label(self.inner, text="OpenDive", bg=BAR_BG, fg=FG_DIM,
+                               font=ui_font(self.top, 11), anchor="w")
+        self.status.pack(side="left", padx=(0, 12))
 
-        self.entry = tk.Entry(self.frame, bg=BAR_BG2, fg=FG, insertbackground=FG,
-                              relief="flat", font=("Helvetica", 12),
-                              highlightthickness=1, highlightbackground="#2c3650",
+        self.entry = tk.Entry(self.inner, bg=BAR_BG2, fg=FG, insertbackground=FG,
+                              relief="flat", font=ui_font(self.top, 12),
+                              highlightthickness=1, highlightbackground=BAR_LINE2,
                               highlightcolor=CYAN)
-        self.entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+        self.entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.entry.bind("<Return>", lambda _e: self._on_run())
 
-        self.mic = tk.Button(self.frame, text="🎤", command=self._on_talk, bg=BAR_BG2, fg=FG,
-                             activebackground="#22304a", activeforeground=FG, relief="flat",
-                             bd=0, font=("Helvetica", 13), cursor="hand2", padx=8)
-        self.mic.pack(side="left", padx=(0, 4))
-        self.stop_btn = tk.Button(self.frame, text="⏹", command=self._on_stop, bg="#2a1620", fg=RED,
+        bf = ui_font(self.top, 10, bold=True)
+        self.mic = tk.Button(self.inner, text="TALK", command=self._on_talk, bg="#1a2334", fg=FG,
+                             activebackground="#243149", activeforeground=FG, relief="flat",
+                             bd=0, font=bf, cursor="hand2", padx=12, pady=6,
+                             highlightthickness=0)
+        self.mic.pack(side="left", padx=(0, 6))
+        self.stop_btn = tk.Button(self.inner, text="STOP", command=self._on_stop, bg="#2a1620", fg=RED,
                                   activebackground="#3a1d2a", activeforeground=RED, relief="flat",
-                                  bd=0, font=("Helvetica", 13), cursor="hand2", padx=8)
-        self.stop_btn.pack(side="left", padx=(0, 4))
-        self.open_btn = tk.Button(self.frame, text="⤢", command=self._open_app, bg=BAR_BG2, fg=FG_DIM,
-                                  activebackground="#22304a", activeforeground=FG, relief="flat",
-                                  bd=0, font=("Helvetica", 13), cursor="hand2", padx=8)
-        self.open_btn.pack(side="left", padx=(0, 8))
+                                  bd=0, font=bf, cursor="hand2", padx=12, pady=6,
+                                  highlightthickness=0)
+        self.stop_btn.pack(side="left", padx=(0, 6))
+        self.open_btn = tk.Button(self.inner, text="OPEN", command=self._open_app, bg=BAR_BG, fg=MUTED,
+                                  activebackground=BAR_BG2, activeforeground=FG, relief="flat",
+                                  bd=0, font=bf, cursor="hand2", padx=12, pady=6,
+                                  highlightthickness=0)
+        self.open_btn.pack(side="left")
 
-        for w in (self.frame, self.status, self.dot):
+        for w in (self.frame, self.inner, self.status, self.dot):
             w.bind("<Button-1>", self._start_drag)
             w.bind("<B1-Motion>", self._drag_move)
             w.bind("<Double-Button-1>", lambda _e: self._open_app())
@@ -217,7 +228,7 @@ class SessionBar:
         self._render()
 
     def _on_talk(self):
-        self.status.config(text="🎤 listening…")
+        self.status.config(text="listening…")
 
         def worker():
             text = self.controller.push_to_talk()

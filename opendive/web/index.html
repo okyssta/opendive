@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenDive</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --panel: rgba(255,255,255,.028);
+    --panel-2: rgba(255,255,255,.045);
+    --line: rgba(255,255,255,.075);
+    --line-2: rgba(255,255,255,.14);
+    --text: #e9edf7;
+    --muted: #7f8a9f;
+    --accent: #6fe6ff;
+    --accent-2: #5b8cff;
+    --ok: #5ee3a1;
+    --warn: #ffc56b;
+    --bad: #ff6b7a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 8% -12%, rgba(70,170,255,.20), transparent 62%),
+      radial-gradient(760px 480px at 96% -6%, rgba(120,90,255,.16), transparent 58%),
+      radial-gradient(820px 560px at 52% 118%, rgba(40,130,190,.12), transparent 62%);
+  }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(900px 600px at 50% 30%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(900px 600px at 50% 30%, #000 20%, transparent 78%);
+    opacity: .5;
+  }
+  .shell {
+    position: relative; z-index: 1;
+    height: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 22px 26px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  /* ---------- top bar ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: block; box-shadow: 0 6px 24px -8px rgba(90,190,255,.55); }
+  .name { font-weight: 650; font-size: 18px; letter-spacing: -.015em; }
+  .ver {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px;
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 14px 6px 11px;
+    font-size: 12.5px; color: #cbd4e6;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #5c6579; display: inline-block; }
+  .dot.run { background: var(--accent); box-shadow: 0 0 0 0 rgba(111,230,255,.55); animation: pulse 1.6s infinite; }
+  .dot.done { background: var(--ok); }
+  .dot.error { background: var(--bad); }
+  .dot.warn { background: var(--warn); }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(111,230,255,.55); }
+    70% { box-shadow: 0 0 0 9px rgba(111,230,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(111,230,255,0); }
+  }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--line); color: #b9c3d6;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--panel-2); color: #fff; }
+  /* ---------- command bar ---------- */
+  .command {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px 10px 24px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.022));
+    border: 1px solid var(--line-2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 26px 60px -34px rgba(0,0,0,.95);
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .command:focus-within {
+    border-color: rgba(111,230,255,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 4px rgba(111,230,255,.08), 0 26px 60px -34px rgba(0,0,0,.95);
+  }
+  #goal {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
+    color: var(--text); font: inherit; font-size: 16.5px; letter-spacing: -.005em;
+    padding: 10px 0;
+  }
+  #goal::placeholder { color: #5f6a80; }
+  .round {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--panel-2); border: 1px solid var(--line-2); color: #dbe3f2;
+    display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .round:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .round.rec { background: rgba(255,107,122,.18); border-color: rgba(255,107,122,.5); color: #ff8d99; }
+  .primary {
+    height: 40px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #93f0ff, #5b8cff);
+    color: #04121c; font-weight: 650; font-size: 14px; letter-spacing: .01em;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 28px -12px rgba(100,170,255,.75);
+  }
+  .primary:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .ghost {
+    height: 40px; padding: 0 16px; border-radius: 14px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line-2); color: #d2dae9; font: inherit;
+  }
+  .ghost:hover { background: var(--panel-2); color: #fff; }
+  .ghost.sm { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+  /* ---------- model row ---------- */
+  .modelRow {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 2px 6px; font-size: 12.5px; color: var(--muted);
+  }
+  .modelRow label { display: flex; align-items: center; gap: 8px; }
+  select, .modelRow input {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; height: 30px; padding: 0 9px; font: inherit; font-size: 12.5px; outline: 0;
+  }
+  select:focus, .modelRow input:focus { border-color: rgba(111,230,255,.5); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 2px; background: var(--panel); }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
+    padding: 4px 11px; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.on { background: rgba(255,255,255,.09); color: #fff; }
+  .hint { margin-left: auto; font-size: 12px; color: #5f6a80; }
+  /* ---------- main grid ---------- */
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+  .card {
+    display: flex; flex-direction: column; min-height: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 18px 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  }
+  .live { display: flex; align-items: center; gap: 6px; letter-spacing: .12em; font-size: 10.5px; color: #8ee9c2; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(94,227,161,.8); }
+  .preview { flex: 1; min-height: 0; padding: 0 12px 12px; display: flex; }
+  .preview img {
+    width: 100%; height: 100%; object-fit: contain; object-position: top center;
+    border-radius: 12px; background: #090b11; display: block;
+  }
+  .feed { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 8px 12px; }
+  .feed::-webkit-scrollbar { width: 8px; }
+  .feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 8px; }
+  .item {
+    display: flex; gap: 10px; padding: 7px 10px; border-radius: 9px;
+    font-size: 13px; color: #c8d1e3; animation: rise .22s ease-out;
+  }
+  .item + .item { border-top: 1px solid rgba(255,255,255,.035); }
+  @keyframes rise { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .item .k { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: #4b556b; }
+  .item.goal { color: #eef3ff; }
+  .item.goal .k { background: var(--accent); }
+  .item.say .k { background: #8ea8ff; }
+  .item.action .k { background: #5c6579; }
+  .item.voice .k { background: #c69bff; }
+  .item.blocked .k { background: var(--bad); }
+  .item.blocked { color: #ffb3ba; }
+  .empty { color: #5f6a80; font-size: 13px; padding: 16px 12px; }
+  .link { background: none; border: 0; color: #5f6a80; font: inherit; font-size: 11px; cursor: pointer; letter-spacing: .04em; }
+  .link:hover { color: #c8d1e3; }
+  footer { display: flex; gap: 8px; align-items: center; color: #5f6a80; font-size: 12px; padding: 0 6px; }
+  footer kbd {
+    font-family: var(--mono); font-size: 11px; border: 1px solid var(--line);
+    border-radius: 5px; padding: 1px 5px; color: #9aa5b9; background: rgba(255,255,255,.03);
+  }
+  /* ---------- modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+    background: rgba(3,4,8,.62); backdrop-filter: blur(6px);
+  }
+  .modal[hidden] { display: none; }
+  .sheet {
+    width: min(520px, 92vw); border-radius: 20px; padding: 22px 22px 18px;
+    background: linear-gradient(180deg, #161a25, #10131b);
+    border: 1px solid rgba(255,197,107,.28);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,.95);
+  }
+  .sheet h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: -.01em; }
+  .sheet p { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+  .sheet code {
+    display: block; font-family: var(--mono); font-size: 12.5px; color: #ffd79a;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word;
+  }
+  .sheet .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-label="OpenDive">
+        <rect width="64" height="64" rx="15" fill="#10131c"/>
+        <rect x="2" y="2" width="60" height="27" rx="13" fill="#1a2030"/>
+        <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#303a54" stroke-width="1.5"/>
+        <path d="M42 22 A 17 17 0 1 1 17 40" fill="none" stroke="#56c8ff" stroke-width="4.2" stroke-linecap="round"/>
+        <line x1="23" y1="23" x2="44" y2="44" stroke="#f0f5ff" stroke-width="5.4" stroke-linecap="round"/>
+        <path d="M48.5 48.5 L37.5 46.2 L46.2 37.5 Z" fill="#f0f5ff"/>
+        <circle cx="43.5" cy="15.5" r="2.4" fill="#56c8ff"/>
+      </svg>
+      <span class="name">OpenDive</span>
+      <span class="ver" id="ver">v0</span>
+    </div>
+    <div class="top-right">
+      <div class="pill"><span class="dot" id="dot"></span><span id="statusText">Idle</span></div>
+      <button class="icon-btn" id="settingsBtn" title="Model settings" aria-label="Model settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="command">
+    <input id="goal" autocomplete="off" spellcheck="false"
+           placeholder="Ask OpenDive to do anything…  e.g. “type hello and save it”" />
+    <button class="round" id="mic" title="Talk — click, speak, click again" aria-label="Talk">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+      </svg>
+    </button>
+    <button class="primary" id="run">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+      Run
+    </button>
+    <button class="ghost" id="stop" hidden>Stop</button>
+  </section>
+
+  <div class="modelRow" id="modelRow">
+    <label>Provider <select id="provider"></select></label>
+    <label>Model <input id="model" placeholder="auto" size="18" /></label>
+    <div class="seg" id="desktopSeg">
+      <button data-d="fake" class="on">Demo desktop</button>
+      <button data-d="pyautogui">Your desktop</button>
+    </div>
+    <button class="ghost sm" id="install">Install fast local model</button>
+    <span class="hint" id="voiceHint"></span>
+  </div>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><span>Screen</span><span class="live"><i></i>Live</span></div>
+      <div class="preview"><img id="frame" alt="Live screen preview" /></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span>Activity</span><button class="link" id="clear">clear</button></div>
+      <div class="feed" id="feed"><div class="empty">Nothing yet — give OpenDive a goal.</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><kbd>Enter</kbd> run</span><span>·</span><span><kbd>Esc</kbd> stop</span>
+    <span>·</span><span id="say"></span>
+  </footer>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <h3 id="modalTitle">Approval needed</h3>
+    <p id="modalText">OpenDive wants to run a sensitive action.</p>
+    <code id="modalCode"></code>
+    <div class="row">
+      <button class="ghost" id="deny">Deny</button>
+      <button class="primary" id="allow">Allow</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    goal: $("goal"), run: $("run"), stop: $("stop"), mic: $("mic"), frame: $("frame"),
+    feed: $("feed"), dot: $("dot"), statusText: $("statusText"), say: $("say"),
+    provider: $("provider"), model: $("model"), seg: $("desktopSeg"), install: $("install"),
+    voiceHint: $("voiceHint"), modal: $("modal"), modalCode: $("modalCode"),
+    allow: $("allow"), deny: $("deny"), ver: $("ver"), settingsBtn: $("settingsBtn"),
+    modelRow: $("modelRow"), clear: $("clear"), modalTitle: $("modalTitle"),
+    modalText: $("modalText"),
+  };
+  let lastActivityCount = -1;
+  let providersLoaded = false;
+  let recording = null;
+  let recChunks = [];
+  let listening = false;
+
+  async function api(path, opts) {
+    const r = await fetch(path, Object.assign({ headers: { "Content-Type": "application/json" } }, opts || {}));
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+
+  function setStatus(state) {
+    const st = state.status || "idle";
+    el.dot.className = "dot " + (state.running ? "run" : (st === "done" ? "done" : st === "error" ? "error" : (st === "needs_user" || st === "interrupted" ? "warn" : "")));
+    el.statusText.textContent = state.running ? "Working…" : (st === "idle" ? "Idle" : st[0].toUpperCase() + st.slice(1));
+    el.run.disabled = !!state.running;
+    el.stop.hidden = !state.running;
+    el.say.textContent = state.say || "";
+  }
+
+  function renderFeed(items) {
+    if (!items || items.length === lastActivityCount) return;
+    lastActivityCount = items.length;
+    if (!items.length) {
+      el.feed.innerHTML = '<div class="empty">Nothing yet — give OpenDive a goal.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const it of items) {
+      const row = document.createElement("div");
+      row.className = "item " + (it.kind || "");
+      const k = document.createElement("span"); k.className = "k";
+      const t = document.createElement("span"); t.textContent = it.text;
+      row.appendChild(k); row.appendChild(t); frag.appendChild(row);
+    }
+    el.feed.replaceChildren(frag);
+    el.feed.scrollTop = el.feed.scrollHeight;
+  }
+
+  async function refresh() {
+    try {
+      const s = await api("/api/state");
+      el.ver.textContent = "v" + s.version;
+      setStatus(s);
+      renderFeed(s.activity);
+      if (!providersLoaded && s.providers && s.providers.length) {
+        for (const p of s.providers) {
+          const o = document.createElement("option");
+          o.value = p.name; o.textContent = p.name + (p.key_set ? "" : " · no key");
+          el.provider.appendChild(o);
+        }
+        providersLoaded = true;
+      }
+      if (document.activeElement !== el.provider) el.provider.value = s.provider;
+      if (document.activeElement !== el.model) el.model.value = s.model || "";
+      for (const b of el.seg.querySelectorAll("button")) b.classList.toggle("on", b.dataset.d === s.desktop);
+      el.voiceHint.textContent = s.voice_note || "";
+      if (s.approval) showApproval(s.approval); else hideApproval();
+      listening = !!s.listening;
+    } catch (e) { window.__lastErr = String((e && e.stack) || e); }
+  }
+
+  function refreshFrame() {
+    const img = new Image();
+    img.onload = () => { el.frame.src = img.src; };
+    img.src = "/api/frame.jpg?t=" + Date.now();
+  }
+
+  function showApproval(a) {
+    if (!el.modal.hidden) return;
+    el.modalTitle.textContent = (a.level === "destructive" ? "Destructive action" : "Approval needed");
+    el.modalText.textContent = a.reason || "OpenDive wants to run a sensitive action.";
+    el.modalCode.textContent = (a.actions || []).map(x => x.kind + (x.text ? "  " + JSON.stringify(x.text) : (x.x != null ? "  (" + Math.round(x.x) + ", " + Math.round(x.y) + ")" : ""))).join("\n");
+    el.modal.hidden = false;
+  }
+  function hideApproval() { el.modal.hidden = true; }
+
+  async function runGoal() {
+    const goal = el.goal.value.trim();
+    if (!goal) { el.goal.focus(); return; }
+    await saveSettings();
+    await api("/api/run", { method: "POST", body: JSON.stringify({ goal }) });
+    el.goal.value = "";
+    refresh();
+  }
+  async function saveSettings() {
+    await api("/api/settings", { method: "POST", body: JSON.stringify({ provider: el.provider.value, model: el.model.value.trim(), desktop: el.seg.querySelector(".on")?.dataset.d || "fake" }) }).catch(() => {});
+  }
+
+  el.run.onclick = runGoal;
+  el.goal.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runGoal(); } });
+  el.stop.onclick = () => api("/api/stop", { method: "POST", body: "{}" }).then(refresh);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") api("/api/stop", { method: "POST", body: "{}" }).then(refresh); });
+  el.provider.onchange = saveSettings;
+  el.model.onchange = saveSettings;
+  el.seg.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of el.seg.querySelectorAll("button")) x.classList.toggle("on", x === b);
+    saveSettings(); refreshFrame();
+  };
+  el.install.onclick = async () => {
+    el.install.disabled = true; el.install.textContent = "Installing…";
+    const r = await api("/api/install", { method: "POST", body: "{}" }).catch(e => ({ ok: false, error: String(e) }));
+    el.install.textContent = r.ok ? "Installed ✓" : "Install failed";
+    setTimeout(() => { el.install.disabled = false; el.install.textContent = "Install fast local model"; }, 2600);
+  };
+  el.allow.onclick = () => api("/api/approve", { method: "POST", body: JSON.stringify({ allow: true }) }).then(refresh);
+  el.deny.onclick = () => api("/api/approve", { method: "POST", body: JSON.stringify({ allow: false }) }).then(refresh);
+  el.clear.onclick = () => api("/api/clear", { method: "POST", body: "{}" }).then(refresh);
+  el.settingsBtn.onclick = () => { el.modelRow.style.display = el.modelRow.style.display === "none" ? "" : "none"; };
+
+  // ---------- voice: push-to-talk (MediaRecorder -> /api/voice) ----------
+  async function toggleTalk() {
+    if (recording) {
+      recording.stop(); recording = null; el.mic.classList.remove("rec"); return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      const mr = new MediaRecorder(stream);
+      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(recChunks, { type: mr.mimeType || "audio/webm" });
+        el.mic.classList.add("rec");
+        const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+        el.mic.classList.remove("rec");
+        const data = await r.json().catch(() => ({}));
+        if (data.text) { el.goal.value = data.text; el.goal.focus(); refresh(); }
+        else if (data.error) { el.say.textContent = data.error; }
+      };
+      mr.start(); recording = mr; el.mic.classList.add("rec");
+    } catch (e) {
+      el.say.textContent = "Microphone unavailable: " + (e.message || e);
+    }
+  }
+  el.mic.onclick = toggleTalk;
+
+  // ---------- boot ----------
+  refresh().then(refreshFrame);
+  setInterval(refresh, 450);
+  setInterval(refreshFrame, 600);
+  setInterval(() => { fetch("/api/ping").catch(() => {}); }, 2000);
+  el.goal.focus();
+})();
+</script>
+</body>
+</html>

@@ -299,6 +299,12 @@ class TkApp:
         self.root.title(f"OpenDive {__version__}")
         self.root.geometry("780x610")
         self.root.minsize(560, 420)
+        try:
+            from .theme import apply_dark_ttk
+
+            apply_dark_ttk(self.root)
+        except Exception:
+            pass
         self._set_icon()
         self._photo = None
         self._pending_frame = None
@@ -368,7 +374,11 @@ class TkApp:
         right = ttk.Frame(mid)
         right.pack(side="left", fill="both", expand=True, padx=(8, 0))
         ttk.Label(right, text="Activity").pack(anchor="w")
-        self.log = scrolledtext.ScrolledText(right, height=12, state="disabled", wrap="word")
+        self.log = scrolledtext.ScrolledText(right, height=12, state="disabled", wrap="word",
+                                             bg="#0b0e15", fg="#e9edf7",
+                                             insertbackground="#e9edf7", relief="flat",
+                                             highlightthickness=1, highlightbackground="#1f2636",
+                                             padx=8, pady=6)
         self.log.pack(fill="both", expand=True)
 
         self.root.bind("<Escape>", lambda _e: self._on_stop())

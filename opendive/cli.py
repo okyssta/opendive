@@ -278,9 +278,29 @@ def _cmd_install(args) -> int:
     return 0
 
 
+def _has_display() -> bool:
+    if sys.platform in ("darwin", "win32"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
 def _cmd_app(args) -> int:
-    from .app import run_app
-    return run_app()
+    if getattr(args, "tk", False):
+        from .app import run_app
+        return run_app()
+    from .webui import find_app_window_browser, serve
+    if not _has_display() and not find_app_window_browser():
+        print("OpenDive app needs a display.")
+        print("  no DISPLAY/WAYLAND_DISPLAY (headless host)")
+        print("  On a server: opendive web   (serves the UI, open the URL from your laptop)")
+        print("  Or: xvfb-run -a opendive app --tk   /   opendive run …")
+        return 2
+    return serve(port=0, open_window=True, force_browser_tab=getattr(args, "browser", False))
+
+
+def _cmd_web(args) -> int:
+    from .webui import serve
+    return serve(port=int(getattr(args, "port", 0) or 0), open_window=False, watchdog=False)
 
 
 def _cmd_mcp(args) -> int:
@@ -294,8 +314,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"OpenDive {__version__}")
     sub = p.add_subparsers(dest="cmd")
 
-    a = sub.add_parser("app", help="open the small windowed OpenDive app (Tk)")
+    a = sub.add_parser("app", help="open the OpenDive app window (modern web UI)")
+    a.add_argument("--tk", action="store_true", help="use the classic Tk window instead of the web UI")
+    a.add_argument("--browser", action="store_true", help="open in a normal browser tab (no app window)")
     a.set_defaults(fn=_cmd_app)
+
+    wb = sub.add_parser("web", help="serve the UI on localhost (no window) — open the printed URL anywhere")
+    wb.add_argument("--port", type=int, default=0, help="port (default: random free port)")
+    wb.set_defaults(fn=_cmd_web)
 
     dk = sub.add_parser("dock", aliases=["overlay"],
                         help="floating always-on-top session bar (talk/type, stop, live status)")
