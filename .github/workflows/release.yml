@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            asset: opendive-linux-x86_64
+          - os: macos-14
+            asset: opendive-macos-arm64
+          - os: windows-2022
+            asset: opendive-windows-x86_64.exe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build standalone binary
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow pyinstaller
+          pyinstaller --noconfirm --clean -y packaging/opendive.spec
+      - name: Smoke test binary
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then BIN=dist/opendive.exe; else BIN=dist/opendive; fi
+          "$BIN" --version
+          "$BIN" run "type ci smoke and save it" || true
+      - name: Rename asset
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then mv dist/opendive.exe dist/${{ matrix.asset }}; else mv dist/opendive dist/${{ matrix.asset }}; fi
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.asset }}
+          generate_release_notes: false

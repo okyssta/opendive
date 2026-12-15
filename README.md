@@ -13,6 +13,83 @@ with the built-in demo brain.
 MIT licensed. Stdlib-only core (web access via `urllib`, images via
 Pillow). No telemetry, no accounts, no phone-home.
 
+## Screenshots
+
+![OpenDive app window on a desktop — goal box, provider pickers, live screen preview, activity feed, taskbar entry](screenshots/app.png)
+
+*The main window on a real desktop (Xfce panel = dock/taskbar): **OpenDive 0.4.0**
+grouped in the taskbar with its icon; the live **Screen** preview shows the
+agent's own result — "hello from the app", `clicks: 2` — after a completed
+goal. Demo brain + fake desktop.*
+
+![OpenDive floating session bar with live narration and stop button](screenshots/dock.png)
+
+*The floating session bar (`opendive dock`): status dot, live narration
+("Clicking the text field."), a text box, 🎤 push-to-talk and ⏹ stop — type
+or talk in the same session, always on top, draggable.*
+
+## Quick start
+
+```bash
+pip install opendive            # or: pip install -e .   (from a checkout)
+
+# Install it like an app (launcher + icons + macOS .app bundle + PATH):
+opendive install
+
+# Small windowed app — goal box, provider/model pickers, live preview,
+# activity feed, approvals, mic buttons (Tkinter, stdlib; no extra deps):
+opendive app                    # or: opendive-gui
+
+# Floating Skydive-style session bar (talk/type, stop, live status):
+opendive dock                   # or: opendive overlay
+
+# No network, no display needed — try the built-in demo brain:
+opendive run "type hello world and save it"
+
+# Talk instead of typing:
+opendive voice status           # mic + speech engines on this machine
+opendive voice talk --run       # push-to-talk goal, executed immediately
+
+# Check what's available on this machine:
+opendive doctor
+```
+
+### Install like an app
+
+One command builds a private environment, puts `opendive` on your PATH and
+registers a real desktop app:
+
+```bash
+./scripts/install.sh             # Linux / macOS (venv in ~/.local/share/opendive)
+./scripts/install.sh --voice     # + local Whisper speech-to-text
+.\scripts\install.ps1            # Windows (venv in %LOCALAPPDATA%\OpenDive)
+```
+
+`opendive install` (run by those scripts, or directly) creates:
+
+- **Linux/BSD** — `~/.local/share/applications/opendive.desktop` (+ an
+  `OpenDive Dock` entry; a right-click **Open floating dock** action),
+  icons in every hicolor size, and the `opendive` link in `~/.local/bin`
+- **macOS** — `~/Applications/OpenDive.app` (Info.plist + launcher + icon),
+  so it opens from Launchpad/Spotlight like any app
+- **Windows** — a command shim in `%LOCALAPPDATA%\OpenDive` plus a
+  Start-menu shortcut script
+
+`opendive install --status` shows what's registered; `opendive uninstall`
+removes the launcher entries.
+
+### Skydive-style session surface — what matches
+
+| Skydive | OpenDive |
+|---|---|
+| Icon in the dock, click or shortcut to start a session | `OpenDive` launcher entry + taskbar/dock icon (`opendive install`), `opendive dock` for a session bar that's always on top |
+| Speak **or** type, switch freely in one session | Session bar and app both have a text box **and** 🎤 Talk / 👂 Listen; speaking runs the goal (safety-gated) |
+| Live narration + overlay graphics/annotations on screen | Narration in the bar/app, an **action halo** ring drawn at the click point, and annotated preview frames (`opendive.overlay`) |
+| On-screen Stop button, Esc-Esc, same shortcut | ⏹ button in the bar, Esc in the app, **Esc-Esc**, `agent.interrupt()` |
+| Mouse-speed control | `--mouse-speed` (CLI/config) |
+| Pauses for review before risky actions | Safety gate: approval dialog, synchronous and fail-closed; `--pause` countdown |
+| Live audio/video streams, never stored | Background frame stream + streaming voice loop; audio is never stored |
+
 ## Why it's fast
 
 | Old computer-use loops | OpenDive |

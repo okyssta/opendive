@@ -173,6 +173,17 @@ def _cmd_doctor(args) -> int:
         checks.append(("fake desktop", f"renders {d.size()}"))
     except Exception as e:
         checks.append(("fake desktop", f"ERROR {e}"))
+    try:
+        from .icon import icon_path
+        ico = icon_path(64)
+        checks.append(("app icon", f"ok — {ico.name}" if ico else "missing (python -m opendive.icon)"))
+    except Exception as e:
+        checks.append(("app icon", f"ERROR {e}"))
+    try:
+        from . import desktop_entry
+        checks.append(("desktop entry", "installed" if desktop_entry.installed() else "not installed — `opendive install`"))
+    except Exception:
+        pass
     for name, status in checks:
         print(f"  {name:<28} {status}")
     return 0
@@ -245,6 +256,28 @@ def _cmd_voice(args) -> int:
     return 2
 
 
+def _cmd_dock(args) -> int:
+    from .session import run_dock
+    return run_dock(x=getattr(args, "x", None), y=getattr(args, "y", None),
+                    provider=getattr(args, "provider", "") or "",
+                    model=getattr(args, "model", "") or "",
+                    desktop=getattr(args, "desktop", "") or "")
+
+
+def _cmd_install(args) -> int:
+    from . import install as inst
+    if getattr(args, "status", False):
+        print(json.dumps(inst.status(), indent=2))
+        return 0
+    if getattr(args, "uninstall", False):
+        res = inst.uninstall()
+        print("Removed:", ", ".join(res["removed"]) or "(nothing installed)")
+        return 0
+    res = inst.install()
+    print(inst.summary_text(res))
+    return 0
+
+
 def _cmd_app(args) -> int:
     from .app import run_app
     return run_app()
@@ -263,6 +296,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     a = sub.add_parser("app", help="open the small windowed OpenDive app (Tk)")
     a.set_defaults(fn=_cmd_app)
+
+    dk = sub.add_parser("dock", aliases=["overlay"],
+                        help="floating always-on-top session bar (talk/type, stop, live status)")
+    dk.add_argument("--x", type=int, default=None, help="initial window x (default 80)")
+    dk.add_argument("--y", type=int, default=None, help="initial window y (default 80)")
+    dk.add_argument("--provider", default="")
+    dk.add_argument("--model", default="")
+    dk.add_argument("--desktop", default="")
+    dk.set_defaults(fn=_cmd_dock)
+
+    ins = sub.add_parser("install", help="install OpenDive as a desktop app (launcher, icons, app bundle)")
+    ins.add_argument("--status", action="store_true", help="show what is installed")
+    ins.add_argument("--uninstall", action="store_true", help="remove launcher entries")
+    ins.set_defaults(fn=_cmd_install)
 
     vo = sub.add_parser("voice", help="voice input: status, push-to-talk, or continuous listening")
     vo_sub = vo.add_subparsers(dest="voice_cmd")

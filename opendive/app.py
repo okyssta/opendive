@@ -114,11 +114,16 @@ class AppController:
         return self.state.local_status
 
     # -- preview --------------------------------------------------------
+    def _desktop_obj(self):
+        """One desktop object shared by the preview and the agent run, so
+        the preview shows exactly what the agent sees and does."""
+        if self._desktop_preview is None or getattr(self._desktop_preview, "name", None) != self.state.desktop:
+            self._desktop_preview = load_desktop(self.state.desktop)
+        return self._desktop_preview
+
     def preview_frame(self):
         """Current desktop frame (PIL image) for the preview pane."""
-        if self._desktop_preview is None:
-            self._desktop_preview = load_desktop(self.state.desktop)
-        return self._desktop_preview.screenshot()
+        return self._desktop_obj().screenshot()
 
     # -- run lifecycle ----------------------------------------------------
     def start(self, goal: str) -> bool:
@@ -139,7 +144,7 @@ class AppController:
                           desktop=self.state.desktop)
         try:
             provider = load_provider(cfg.provider, model=cfg.model, base_url=cfg.base_url)
-            desktop = load_desktop(cfg.desktop)
+            desktop = self._desktop_obj()
         except Exception as e:
             self.state.running = False
             self.state.last_status = "error"
@@ -290,12 +295,15 @@ class TkApp:
 
         self.tk = tk
         self.controller = controller or AppController()
-        self.root = tk.Tk()
+        self.root = tk.Tk(className="OpenDive")
         self.root.title(f"OpenDive {__version__}")
-        self.root.geometry("760x600")
+        self.root.geometry("780x610")
         self.root.minsize(560, 420)
+        self._set_icon()
         self._photo = None
         self._pending_frame = None
+        self._alive = True
+        self.root.bind("<Destroy>", self._on_destroy, add="+")
 
         pad = {"padx": 8, "pady": 4}
         top = ttk.Frame(self.root)
@@ -367,6 +375,24 @@ class TkApp:
         self.root.after(150, self._poll)
         self._refresh_model_hint()
         self.refresh_preview()
+
+    def _set_icon(self):
+        """Window icon + taskbar/dock icon from opendive/assets."""
+        try:
+            from .icon import tk_icon_images
+
+            icons = tk_icon_images(self.root)
+            if icons:
+                self.root.iconphoto(True, *icons)
+            return icons
+        except Exception:
+            return []
+
+    def _on_destroy(self, event=None):
+        # Destroy bubbles up from child widgets; only the root window counts.
+        if event is not None and getattr(event, "widget", None) is not self.root:
+            return
+        self._alive = False
 
     # -- widget callbacks -------------------------------------------------
     def _on_provider_change(self, _event=None):
@@ -499,7 +525,11 @@ class TkApp:
             elif event == "voice_error":
                 self.voice_var.set(f"🎤 {kw.get('text', '')[:80]}")
                 self._log("blocked", kw.get("text", ""))
-        self.root.after(150, self._poll)
+        if getattr(self, "_alive", True):
+            try:
+                self.root.after(150, self._poll)
+            except Exception:  # window already destroyed
+                self._alive = False
 
     def _ask_approval(self, kw):
         from tkinter import messagebox

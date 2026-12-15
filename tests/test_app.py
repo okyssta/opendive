@@ -46,6 +46,19 @@ class TestController(unittest.TestCase):
         img = c.preview_frame()
         self.assertEqual(img.size, (1024, 640))
 
+    def test_preview_shows_agent_actions(self):
+        c = AppController()
+        c.set_desktop("fake")
+        c.start("type preview sync and save it")
+        deadline = time.time() + 10
+        while time.time() < deadline and c.state.running:
+            time.sleep(0.05)
+        # the preview must reflect the agent's own actions (same desktop)
+        img = c.preview_frame()
+        self.assertEqual(c.state.last_status, "done")
+        self.assertEqual(getattr(c._desktop_preview, "text", None), "preview sync")
+        self.assertEqual(img.size, (1024, 640))
+
     def test_provider_picker_rows(self):
         rows = available_providers_for_gui()
         names = {r["name"] for r in rows}
