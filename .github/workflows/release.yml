@@ -3,6 +3,7 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,13 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-22.04
-            asset: opendive-linux-x86_64
-          - os: macos-14
-            asset: opendive-macos-arm64
-          - os: windows-2022
-            asset: opendive-windows-x86_64.exe
+        os: [ubuntu-22.04, macos-latest, windows-2022]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,12 +31,21 @@ jobs:
           if [ "${{ runner.os }}" = "Windows" ]; then BIN=dist/opendive.exe; else BIN=dist/opendive; fi
           "$BIN" --version
           "$BIN" run "type ci smoke and save it" || true
-      - name: Rename asset
+      - name: Name asset by OS and arch
         shell: bash
         run: |
-          if [ "${{ runner.os }}" = "Windows" ]; then mv dist/opendive.exe dist/${{ matrix.asset }}; else mv dist/opendive dist/${{ matrix.asset }}; fi
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            ASSET="opendive-windows-$(uname -m).exe"
+            mv dist/opendive.exe "dist/$ASSET"
+          else
+            OSNAME="$(uname -s | tr '[:upper:]' '[:lower:]')"
+            ASSET="opendive-${OSNAME}-$(uname -m)"
+            mv dist/opendive "dist/$ASSET"
+          fi
+          echo "ASSET=$ASSET" >> "$GITHUB_ENV"
       - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/${{ matrix.asset }}
+          files: dist/${{ env.ASSET }}
           generate_release_notes: false
