@@ -14,7 +14,10 @@ import sys
 ROOT = os.path.abspath(os.path.join(globals().get("SPECPATH", os.getcwd()), ".."))
 sys.path.insert(0, ROOT)
 
-datas = [(os.path.join(ROOT, "opendive", "assets"), os.path.join("opendive", "assets"))]
+datas = [
+    (os.path.join(ROOT, "opendive", "assets"), os.path.join("opendive", "assets")),
+    (os.path.join(ROOT, "opendive", "web"), os.path.join("opendive", "web")),
+]
 
 a = Analysis(
     [os.path.join(ROOT, "packaging", "entry.py")],
