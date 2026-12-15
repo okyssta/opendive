@@ -13,21 +13,21 @@ PREFERRED_FAMILIES = (
     "Liberation Sans", "Helvetica",
 )
 
-# dark palette shared with the web UI
-BG = "#080a10"
-BAR_BG = "#0b0e15"
-BAR_BG2 = "#121723"
-BAR_LINE = "#1f2636"
-BAR_LINE2 = "#2b3549"
-FG = "#e9edf7"
-FG_DIM = "#8892a8"
-MUTED = "#5f6a80"
-CYAN = "#6fe6ff"
-BLUE = "#5b8cff"
+# dark palette shared with the web UI (indigo / lavender brand)
+BG = "#0a0817"
+BAR_BG = "#100d20"
+BAR_BG2 = "#17132e"
+BAR_LINE = "#241e44"
+BAR_LINE2 = "#352c60"
+FG = "#f0edfb"
+FG_DIM = "#8e86b3"
+MUTED = "#6b6390"
+CYAN = "#c4a4ff"          # brand accent (lavender) — name kept for callers
+BLUE = "#8b6bff"
 GREEN = "#5ee3a1"
 AMBER = "#ffc56b"
-RED = "#ff6b7a"
-GREY = "#5c6579"
+RED = "#ff7a8a"
+GREY = "#5b5678"
 
 
 def pick_family(root=None) -> str:
@@ -74,13 +74,13 @@ def apply_dark_ttk(root):
                  focuscolor=BAR_LINE2)
     st.configure("TFrame", background=BG)
     st.configure("TLabel", background=BG, foreground=FG_DIM, font=font(root, 11))
-    st.configure("TButton", background="#141a26", foreground=FG, bordercolor=BAR_LINE2,
+    st.configure("TButton", background="#191433", foreground=FG, bordercolor=BAR_LINE2,
                  focuscolor=BAR_LINE2, padding=(10, 6), font=font(root, 11))
-    st.map("TButton", background=[("active", "#1d2638"), ("disabled", "#0d1119")],
+    st.map("TButton", background=[("active", "#241c46"), ("disabled", "#120e24")],
            foreground=[("disabled", MUTED)])
     st.configure("TEntry", fieldbackground=BAR_BG2, foreground=FG, insertcolor=FG,
                  bordercolor=BAR_LINE2, font=font(root, 12))
-    st.configure("TCombobox", fieldbackground=BAR_BG2, background="#141a26", foreground=FG,
+    st.configure("TCombobox", fieldbackground=BAR_BG2, background="#191433", foreground=FG,
                  arrowcolor=FG_DIM, bordercolor=BAR_LINE2, selectbackground=BAR_BG2,
                  selectforeground=FG)
     st.map("TCombobox", fieldbackground=[("readonly", BAR_BG2)], foreground=[("readonly", FG)])

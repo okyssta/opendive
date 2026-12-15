@@ -1,5 +1,7 @@
 # OpenDive
 
+![OpenDive — the open-source computer-use agent](screenshots/hero.png)
+
 **Use your computer at the speed of thought — open source, any model.**
 
 OpenDive is a provider-agnostic computer-use agent inspired by OpenAI's
@@ -15,12 +17,12 @@ Pillow). No telemetry, no accounts, no phone-home.
 
 ## Screenshots
 
-![OpenDive app window — dark UI with command bar, live screen preview and activity feed](screenshots/app.png)
+![OpenDive app window — dark indigo UI with command bar, live screen preview and activity feed](screenshots/app.png)
 
 *The app window: one command bar, a live **Screen** preview of what the agent
 sees (here after a completed demo goal — "hello from OpenDive", `clicks: 2`),
-and a running **Activity** feed. Dark, quiet, system fonts. Rendered from the
-app's own served UI.*
+and a running **Activity** feed. Indigo + lavender brand, system fonts.
+Rendered from the app's own served UI.*
 
 ![Approval sheet in the OpenDive UI](screenshots/approval.png)
 

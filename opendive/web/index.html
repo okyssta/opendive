@@ -6,18 +6,18 @@
 <title>OpenDive</title>
 <style>
   :root {
-    --bg: #05060a;
-    --panel: rgba(255,255,255,.028);
-    --panel-2: rgba(255,255,255,.045);
+    --bg: #0a0817;
+    --panel: rgba(255,255,255,.032);
+    --panel-2: rgba(255,255,255,.055);
     --line: rgba(255,255,255,.075);
     --line-2: rgba(255,255,255,.14);
-    --text: #e9edf7;
-    --muted: #7f8a9f;
-    --accent: #6fe6ff;
-    --accent-2: #5b8cff;
-    --ok: #5ee3a1;
+    --text: #f0edfb;
+    --muted: #8e86b3;
+    --accent: #c4a4ff;
+    --accent-2: #8b6bff;
+    --ok: #6ee7b7;
     --warn: #ffc56b;
-    --bad: #ff6b7a;
+    --bad: #ff7a8a;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
@@ -35,9 +35,9 @@
   .bg {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
-      radial-gradient(900px 520px at 8% -12%, rgba(70,170,255,.20), transparent 62%),
-      radial-gradient(760px 480px at 96% -6%, rgba(120,90,255,.16), transparent 58%),
-      radial-gradient(820px 560px at 52% 118%, rgba(40,130,190,.12), transparent 62%);
+      radial-gradient(900px 520px at 8% -12%, rgba(124,92,255,.26), transparent 62%),
+      radial-gradient(760px 480px at 96% -6%, rgba(176,124,255,.20), transparent 58%),
+      radial-gradient(820px 560px at 52% 118%, rgba(70,40,160,.24), transparent 62%);
   }
   .bg::after {
     content: ""; position: absolute; inset: 0;
@@ -60,7 +60,7 @@
   /* ---------- top bar ---------- */
   .top { display: flex; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 30px; height: 30px; border-radius: 9px; display: block; box-shadow: 0 6px 24px -8px rgba(90,190,255,.55); }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: block; box-shadow: 0 6px 24px -8px rgba(150,110,255,.65); }
   .name { font-weight: 650; font-size: 18px; letter-spacing: -.015em; }
   .ver {
     font-family: var(--mono); font-size: 11px; color: var(--muted);
@@ -74,14 +74,14 @@
     font-size: 12.5px; color: #cbd4e6;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #5c6579; display: inline-block; }
-  .dot.run { background: var(--accent); box-shadow: 0 0 0 0 rgba(111,230,255,.55); animation: pulse 1.6s infinite; }
+  .dot.run { background: var(--accent); box-shadow: 0 0 0 0 rgba(196,164,255,.55); animation: pulse 1.6s infinite; }
   .dot.done { background: var(--ok); }
   .dot.error { background: var(--bad); }
   .dot.warn { background: var(--warn); }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(111,230,255,.55); }
-    70% { box-shadow: 0 0 0 9px rgba(111,230,255,0); }
-    100% { box-shadow: 0 0 0 0 rgba(111,230,255,0); }
+    0% { box-shadow: 0 0 0 0 rgba(196,164,255,.55); }
+    70% { box-shadow: 0 0 0 9px rgba(196,164,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(196,164,255,0); }
   }
   .icon-btn {
     width: 34px; height: 34px; border-radius: 10px;
@@ -100,8 +100,8 @@
     transition: border-color .18s, box-shadow .18s;
   }
   .command:focus-within {
-    border-color: rgba(111,230,255,.55);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 4px rgba(111,230,255,.08), 0 26px 60px -34px rgba(0,0,0,.95);
+    border-color: rgba(196,164,255,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 4px rgba(196,164,255,.09), 0 26px 60px -34px rgba(0,0,0,.95);
   }
   #goal {
     flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
@@ -118,10 +118,10 @@
   .round.rec { background: rgba(255,107,122,.18); border-color: rgba(255,107,122,.5); color: #ff8d99; }
   .primary {
     height: 40px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer;
-    background: linear-gradient(135deg, #93f0ff, #5b8cff);
-    color: #04121c; font-weight: 650; font-size: 14px; letter-spacing: .01em;
+    background: linear-gradient(135deg, #e2d3ff, #8b6bff);
+    color: #150d2c; font-weight: 650; font-size: 14px; letter-spacing: .01em;
     display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 10px 28px -12px rgba(100,170,255,.75);
+    box-shadow: 0 10px 28px -12px rgba(150,110,255,.8);
   }
   .primary:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .ghost {
@@ -177,7 +177,7 @@
   .item .k { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: #4b556b; }
   .item.goal { color: #eef3ff; }
   .item.goal .k { background: var(--accent); }
-  .item.say .k { background: #8ea8ff; }
+  .item.say .k { background: #b7a1ff; }
   .item.action .k { background: #5c6579; }
   .item.voice .k { background: #c69bff; }
   .item.blocked .k { background: var(--bad); }
@@ -218,13 +218,17 @@
   <header class="top">
     <div class="brand">
       <svg class="logo" viewBox="0 0 64 64" aria-label="OpenDive">
-        <rect width="64" height="64" rx="15" fill="#10131c"/>
-        <rect x="2" y="2" width="60" height="27" rx="13" fill="#1a2030"/>
-        <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#303a54" stroke-width="1.5"/>
-        <path d="M42 22 A 17 17 0 1 1 17 40" fill="none" stroke="#56c8ff" stroke-width="4.2" stroke-linecap="round"/>
-        <line x1="23" y1="23" x2="44" y2="44" stroke="#f0f5ff" stroke-width="5.4" stroke-linecap="round"/>
-        <path d="M48.5 48.5 L37.5 46.2 L46.2 37.5 Z" fill="#f0f5ff"/>
-        <circle cx="43.5" cy="15.5" r="2.4" fill="#56c8ff"/>
+        <defs>
+          <mask id="od-crescent">
+            <rect width="64" height="64" fill="#fff"/>
+            <circle cx="43" cy="29" r="15.6" fill="#000"/>
+          </mask>
+        </defs>
+        <rect width="64" height="64" rx="15" fill="#130f2a"/>
+        <rect x="2" y="2" width="60" height="27" rx="13" fill="#1e1740"/>
+        <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#342a60" stroke-width="1.5"/>
+        <circle cx="27" cy="35" r="17.5" fill="#f4f1ff" mask="url(#od-crescent)"/>
+        <path d="M48 9 L50 14 L55 16 L50 18 L48 23 L46 18 L41 16 L46 14 Z" fill="#c4a4ff"/>
       </svg>
       <span class="name">OpenDive</span>
       <span class="ver" id="ver">v0</span>

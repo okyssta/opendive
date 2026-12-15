@@ -1,7 +1,8 @@
 """OpenDive app icon — generated with Pillow, shipped as PNGs in assets/.
 
-One design, six sizes: a dark rounded tile with a cyan dive-arrow
-(down-right) breaking out of a ring. Legible at 16 px, crisp at 512.
+Brand mark (matches the README hero): a deep-indigo rounded tile holding
+a white crescent ("dive") with a four-point lavender spark — night-sky
+quiet. Legible at 16 px, crisp at 512.
 
     from opendive.icon import icon_path, make_icon
     icon_path(64)       # .../opendive/assets/icon-64.png
@@ -9,16 +10,16 @@ One design, six sizes: a dark rounded tile with a cyan dive-arrow
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 
-BG = (16, 19, 28)          # near-black navy
-BG2 = (26, 32, 48)         # tile highlight
-CYAN = (86, 200, 255)
-CYAN_DIM = (40, 120, 170)
-WHITE = (240, 245, 255)
+BG = (19, 15, 42)          # deep indigo tile
+BG2 = (30, 23, 64)         # tile top highlight
+LAV = (196, 164, 255)      # lavender accent
+WHITE = (244, 241, 255)    # moon
 
 
 def make_icon(size: int = 256):
@@ -29,36 +30,27 @@ def make_icon(size: int = 256):
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # rounded tile with a subtle top-light gradient
+    # rounded tile with a soft top light
     r = int(s * 0.22)
     d.rounded_rectangle([0, 0, s - 1, s - 1], radius=r, fill=BG)
     d.rounded_rectangle([int(s * 0.03), int(s * 0.03), s - int(s * 0.03), int(s * 0.46)],
                         radius=int(r * 0.8), fill=BG2)
-    d.rounded_rectangle([0, 0, s - 1, s - 1], radius=r, outline=(48, 58, 84), width=max(2, s // 90))
+    d.rounded_rectangle([0, 0, s - 1, s - 1], radius=r, outline=(52, 42, 96), width=max(2, s // 90))
 
-    # ring (the "portal") — open at the lower-right where the arrow dives
-    cx = cy = s * 0.46
-    rad = s * 0.27
-    ring_w = max(4, int(s * 0.065))
-    d.arc([cx - rad, cy - rad, cx + rad, cy + rad], start=58, end=400,
-          fill=CYAN, width=ring_w)
+    # crescent: white disc minus an offset tile-coloured disc
+    cx, cy, rad = s * 0.46, s * 0.55, s * 0.30
+    d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=WHITE)
+    cut_x, cut_y, cut_r = cx + s * 0.13, cy - s * 0.11, rad * 0.86
+    d.ellipse([cut_x - cut_r, cut_y - cut_r, cut_x + cut_r, cut_y + cut_r], fill=BG)
 
-    # dive arrow: shaft from upper-left inside the ring to lower-right,
-    # with a solid head pointing down-right
-    shaft_w = max(5, int(s * 0.085))
-    x1, y1 = s * 0.36, s * 0.36
-    x2, y2 = s * 0.70, s * 0.70
-    d.line([x1, y1, x2, y2], fill=WHITE, width=shaft_w)
-    head = s * 0.16
-    d.polygon([
-        (x2 + head * 0.55, y2 + head * 0.55),
-        (x2 - head * 0.55, y2 + head * 0.05),
-        (x2 + head * 0.05, y2 - head * 0.55),
-    ], fill=WHITE)
-
-    # small accent dot top-right inside the ring gap
-    dr = s * 0.035
-    d.ellipse([s * 0.68 - dr, s * 0.24 - dr, s * 0.68 + dr, s * 0.24 + dr], fill=CYAN)
+    # four-point spark, upper right
+    sx, sy, outer, inner = s * 0.73, s * 0.27, s * 0.115, s * 0.035
+    pts = []
+    for i in range(8):
+        ang = -math.pi / 2 + i * math.pi / 4
+        rr = outer if i % 2 == 0 else inner
+        pts.append((sx + rr * math.cos(ang), sy + rr * math.sin(ang)))
+    d.polygon(pts, fill=LAV)
 
     return img.resize((size, size), Image.LANCZOS)
 

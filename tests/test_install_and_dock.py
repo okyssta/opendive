@@ -27,8 +27,10 @@ class TestIcon(unittest.TestCase):
     def test_make_icon_has_palette(self):
         im = od_icon.make_icon(96).convert("RGB")
         colors = {c for _, c in im.getcolors(96 * 96)}
-        self.assertTrue(any(c[2] > 200 and c[0] < 140 for c in colors), "cyan missing")
-        self.assertTrue(any(sum(c) < 100 for c in colors), "dark tile missing")
+        # bright moon/white present, lavender spark present, deep indigo tile present
+        self.assertTrue(any(c[2] > 230 and c[0] > 200 for c in colors), "white moon missing")
+        self.assertTrue(any(c[2] > 200 and c[0] > 140 and c[1] < 220 for c in colors), "lavender spark missing")
+        self.assertTrue(any(sum(c) < 140 for c in colors), "indigo tile missing")
 
     def test_icon_path_prefers_at_least_requested(self):
         p = od_icon.icon_path(64)

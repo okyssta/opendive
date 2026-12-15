@@ -182,8 +182,8 @@ class SessionBar:
         self.entry.bind("<Return>", lambda _e: self._on_run())
 
         bf = ui_font(self.top, 10, bold=True)
-        self.mic = tk.Button(self.inner, text="TALK", command=self._on_talk, bg="#1a2334", fg=FG,
-                             activebackground="#243149", activeforeground=FG, relief="flat",
+        self.mic = tk.Button(self.inner, text="TALK", command=self._on_talk, bg="#221b45", fg=FG,
+                             activebackground="#2e2558", activeforeground=FG, relief="flat",
                              bd=0, font=bf, cursor="hand2", padx=12, pady=6,
                              highlightthickness=0)
         self.mic.pack(side="left", padx=(0, 6))

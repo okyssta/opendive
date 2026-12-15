@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenDive — hero</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; }
+  body {
+    background: #0b0918;
+    color: #f2eefc;
+    font-family: "Inter", "SF Pro Display", -apple-system, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif;
+    display: grid; place-items: center;
+    overflow: hidden;
+  }
+  .glow { position: absolute; inset: 0;
+    background:
+      radial-gradient(700px 460px at 50% 8%, rgba(124,92,255,.34), transparent 65%),
+      radial-gradient(900px 520px at 12% 100%, rgba(70,40,160,.30), transparent 65%),
+      radial-gradient(600px 420px at 92% 92%, rgba(176,124,255,.16), transparent 65%);
+  }
+  .grid { position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.075) 1px, transparent 1.3px);
+    background-size: 34px 34px;
+    -webkit-mask-image: radial-gradient(900px 560px at 50% 42%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(900px 560px at 50% 42%, #000 25%, transparent 78%);
+  }
+  .hero { position: relative; text-align: center; padding: 10px 40px; }
+  .mark { width: 168px; height: 168px; margin: 0 auto 26px; filter: drop-shadow(0 30px 60px rgba(120,80,255,.45)); }
+  h1 { font-size: 92px; letter-spacing: -.035em; font-weight: 650; line-height: 1; }
+  h1 span { color: #c4a4ff; }
+  .tag { margin-top: 18px; font-size: 27px; color: #a79fc7; letter-spacing: -.01em; font-weight: 400; }
+  .pills { margin-top: 36px; display: flex; gap: 14px; justify-content: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04);
+    border-radius: 999px; padding: 12px 22px; font-size: 17px; color: #d9d2f0;
+  }
+  .pill b { color: #f2eefc; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #c4a4ff; box-shadow: 0 0 14px #c4a4ff; }
+  .cmd {
+    margin: 42px auto 0; width: fit-content;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 19px;
+    color: #cfc6ef; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 16px 26px;
+  }
+  .cmd i { color: #8b6bff; font-style: normal; }
+</style>
+</head>
+<body>
+  <div class="glow"></div><div class="grid"></div>
+  <div class="hero">
+    <svg class="mark" viewBox="0 0 64 64" aria-label="OpenDive">
+      <defs><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="43" cy="29" r="15.6" fill="#000"/></mask></defs>
+      <rect width="64" height="64" rx="15" fill="#130f2a"/>
+      <rect x="2" y="2" width="60" height="27" rx="13" fill="#1e1740"/>
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#342a60" stroke-width="1.5"/>
+      <circle cx="27" cy="35" r="17.5" fill="#f4f1ff" mask="url(#m)"/>
+      <path d="M48 9 L50 14 L55 16 L50 18 L48 23 L46 18 L41 16 L46 14 Z" fill="#c4a4ff"/>
+    </svg>
+    <h1>Open<span>Dive</span></h1>
+    <div class="tag">The open-source computer-use agent</div>
+    <div class="pills">
+      <div class="pill"><span class="dot"></span><b>Open Source</b> · MIT</div>
+      <div class="pill"><b>Any model</b> · local or cloud</div>
+      <div class="pill"><b>Voice + type</b> · real time</div>
+    </div>
+    <div class="cmd"><i>$</i> opendive install  &amp;&amp;  opendive app</div>
+  </div>
+</body>
+</html>
